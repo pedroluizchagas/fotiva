@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next
+.next/
+out/
+build/
+dist/
+
+# env
+.env
+.env.local
+.env*.local
+
+# logs
+*.log
+logs/
+
+# os
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+*.swp
+
+# testing
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# prisma
+prisma/migrations/dev.db
+prisma/.env
+
+# vercel
+.vercel
