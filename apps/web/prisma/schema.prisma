@@ -1,0 +1,38 @@
+// Schema Prisma — Fotiva v2
+// Fonte de referência: docs/spec/06-data-model.md
+//
+// Esta primeira versão cobre apenas `users`. Tabelas das features F02–F10
+// entram em migrations próprias dentro do PR de cada feature.
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [unaccent]
+}
+
+model User {
+  id                     String    @id @db.Uuid
+  email                  String    @unique
+  name                   String
+  studio_name            String?
+  phone                  String?
+  profile_image_url      String?
+  studio_logo_url        String?
+  document               String?
+  contract_counter       Int       @default(0)
+  is_admin               Boolean   @default(false)
+  consent_version        String?
+  consent_accepted_at    DateTime? @db.Timestamptz
+  deletion_requested_at  DateTime? @db.Timestamptz
+  deletion_scheduled_for DateTime? @db.Timestamptz
+  created_at             DateTime  @default(now()) @db.Timestamptz
+  updated_at             DateTime  @default(now()) @updatedAt @db.Timestamptz
+
+  @@map("users")
+}

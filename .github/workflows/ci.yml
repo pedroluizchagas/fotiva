@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+env:
+  # Garante que o boot do app não exploda no CI por falta de envs reais.
+  # Estes valores são placeholders válidos contra o schema Zod.
+  NEXT_PUBLIC_APP_URL: 'http://localhost:3000'
+  NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co'
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: 'placeholder_anon_key_with_more_than_20_chars'
+  SUPABASE_SERVICE_ROLE_KEY: 'placeholder_service_role_with_more_than_20_chars'
+  DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/fotiva?pgbouncer=true&connection_limit=1'
+  DIRECT_URL: 'postgresql://postgres:postgres@localhost:5432/fotiva'
+
+jobs:
+  quality:
+    name: lint + typecheck + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prisma generate
+        run: pnpm --filter web db:generate
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+  build:
+    name: build
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web db:generate
+      - run: pnpm --filter web build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1

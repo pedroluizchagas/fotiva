@@ -1,0 +1,20 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "@typescript-eslint/no-explicit-any": "warn",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@prisma/client/edge"],
+            "message": "Use @/lib/db (singleton) em vez de importar Prisma direto."
+          }
+        ]
+      }
+    ]
+  },
+  "ignorePatterns": ["node_modules", ".next", "coverage", "playwright-report", "prisma/migrations"]
+}
